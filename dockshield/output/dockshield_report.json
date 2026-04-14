@@ -1,0 +1,2342 @@
+{
+    "tool": "DockShield",
+    "version": "2.0.0",
+    "timestamp": "2026-04-14T09:40:58Z",
+    "files_analyzed": {
+        "dockerfile": "tests/test_supply_chain.dockerfile",
+        "compose": null,
+        "envfile": "tests/test.env",
+        "kubernetes": "tests/test_k8s.yaml"
+    },
+    "total_issues": 47,
+    "overall_severity": "CRITICAL",
+    "overall_risk_score": 8.0,
+    "summary": {
+        "CRITICAL": 3,
+        "HIGH": 17,
+        "MEDIUM": 27,
+        "LOW": 0
+    },
+    "compliance": {
+        "cis_docker_benchmark": "Mapped",
+        "cis_kubernetes_benchmark": "Mapped",
+        "owasp_docker_top10": "Mapped"
+    },
+    "findings_by_file": {
+        "dockerfile": [
+            {
+                "rule": "RISKY_BASE_IMAGE",
+                "type": "latest_tag",
+                "line": 2,
+                "image": "ubuntu:latest",
+                "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+                "severity": "MEDIUM",
+                "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.2",
+                    "title": "Trusted base images",
+                    "level": 1,
+                    "description": "Use trusted base images for containers"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": false,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "RISKY_BASE_IMAGE",
+                "type": "end_of_life_image",
+                "line": 5,
+                "image": "python:2.7",
+                "description": "Base image 'python:2.7' is End-of-Life (EOL) and no longer receives security updates. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+                "severity": "MEDIUM",
+                "recommendation": "Upgrade to an actively maintained base image version.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.2",
+                    "title": "Trusted base images",
+                    "level": 1,
+                    "description": "Use trusted base images for containers"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_1",
+                "is_final_stage": false,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "ROOT_USER",
+                "type": "implicit_root",
+                "line": null,
+                "description": "No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.",
+                "severity": "MEDIUM",
+                "recommendation": "Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser",
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.1",
+                    "title": "Non-root container user",
+                    "level": 1,
+                    "description": "Ensure a user for the container has been created"
+                },
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 8,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "env_secret",
+                "line": 2,
+                "matched_keyword": "AWS_SECRET",
+                "instruction": "ENV",
+                "description": "Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+                "severity": "MEDIUM",
+                "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "builder",
+                "is_final_stage": false,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 6.1
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "env_secret",
+                "line": 5,
+                "matched_keyword": "AWS_SECRET",
+                "instruction": "ENV",
+                "description": "Hardcoded secret detected at line 5: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+                "severity": "HIGH",
+                "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "final",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "env_secret",
+                "line": 2,
+                "matched_keyword": "AWS_SECRET",
+                "instruction": "ENV",
+                "description": "Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+                "severity": "HIGH",
+                "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "ROOT_USER",
+                "type": "implicit_root",
+                "line": null,
+                "description": "No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.",
+                "severity": "MEDIUM",
+                "recommendation": "Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser",
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.1",
+                    "title": "Non-root container user",
+                    "level": 1,
+                    "description": "Ensure a user for the container has been created"
+                },
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 2,
+                "port": 22,
+                "service": "SSH",
+                "description": "Risky port 22 (SSH) is explicitly exposed.",
+                "severity": "CRITICAL",
+                "recommendation": "Avoid exposing SSH port 22 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 8.1
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 3,
+                "port": 3306,
+                "service": "MySQL",
+                "description": "Risky port 3306 (MySQL) is explicitly exposed.",
+                "severity": "HIGH",
+                "recommendation": "Avoid exposing MySQL port 3306 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 6.4
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 5,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            },
+            {
+                "rule": "RISKY_BASE_IMAGE",
+                "type": "latest_tag",
+                "line": 1,
+                "image": "ubuntu:latest",
+                "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.",
+                "severity": "MEDIUM",
+                "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.2",
+                    "title": "Trusted base images",
+                    "level": 1,
+                    "description": "Use trusted base images for containers"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "RISKY_BASE_IMAGE",
+                "type": "latest_tag",
+                "line": 1,
+                "image": "ubuntu:latest",
+                "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.",
+                "severity": "MEDIUM",
+                "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.2",
+                    "title": "Trusted base images",
+                    "level": 1,
+                    "description": "Use trusted base images for containers"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "ROOT_USER",
+                "type": "explicit_root",
+                "line": 9,
+                "description": "Explicit root user detected at line 9: 'USER root'. Running as root enables privilege escalation, container escape and DoS attacks.",
+                "severity": "MEDIUM",
+                "recommendation": "Replace 'USER root' with a non-root user. Example: RUN useradd -m appuser && USER appuser",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.1",
+                    "title": "Non-root container user",
+                    "level": 1,
+                    "description": "Ensure a user for the container has been created"
+                },
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 11,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 12,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "env_secret",
+                "line": 6,
+                "matched_keyword": "API_KEY",
+                "instruction": "ENV",
+                "description": "Hardcoded secret detected at line 6: 'ENV API_KEY=supersecret123'. The keyword 'API_KEY' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+                "severity": "HIGH",
+                "recommendation": "Remove the hardcoded value from 'ENV API_KEY=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "env_secret",
+                "line": 7,
+                "matched_keyword": "DB_PASS",
+                "instruction": "ENV",
+                "description": "Hardcoded secret detected at line 7: 'ENV DB_PASSWORD=mypassword456'. The keyword 'DB_PASS' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+                "severity": "HIGH",
+                "recommendation": "Remove the hardcoded value from 'ENV DB_PASS=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "HARDCODED_SECRET",
+                "type": "arg_secret",
+                "line": 8,
+                "matched_keyword": "AWS_SECRET",
+                "instruction": "ARG",
+                "description": "Hardcoded secret detected at line 8: 'ARG AWS_SECRET=awssecretkey789'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+                "severity": "HIGH",
+                "recommendation": "Remove the hardcoded value from 'ARG AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets management",
+                    "level": 2,
+                    "description": "Do not store secrets in Dockerfiles"
+                },
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 13,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            },
+            {
+                "rule": "SENSITIVE_FILE_COPY",
+                "type": "sensitive_file_in_image",
+                "line": 2,
+                "matched_pattern": "\\.ssh",
+                "instruction": "COPY",
+                "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.ssh).",
+                "severity": "HIGH",
+                "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.9",
+                    "title": "Sensitive files",
+                    "level": 2,
+                    "description": "Ensure secrets are not explicitly copied into the image"
+                },
+                "owasp": "Docker Top 10 D09",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 6.4
+            },
+            {
+                "rule": "SENSITIVE_FILE_COPY",
+                "type": "sensitive_file_in_image",
+                "line": 5,
+                "matched_pattern": "id_rsa",
+                "instruction": "COPY",
+                "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: id_rsa).",
+                "severity": "HIGH",
+                "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.9",
+                    "title": "Sensitive files",
+                    "level": 2,
+                    "description": "Ensure secrets are not explicitly copied into the image"
+                },
+                "owasp": "Docker Top 10 D09",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 6.4
+            },
+            {
+                "rule": "SENSITIVE_FILE_COPY",
+                "type": "sensitive_file_in_image",
+                "line": 8,
+                "matched_pattern": "\\.env\\b",
+                "instruction": "COPY",
+                "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.env\\b).",
+                "severity": "HIGH",
+                "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.9",
+                    "title": "Sensitive files",
+                    "level": 2,
+                    "description": "Ensure secrets are not explicitly copied into the image"
+                },
+                "owasp": "Docker Top 10 D09",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 6.4
+            },
+            {
+                "rule": "SENSITIVE_FILE_COPY",
+                "type": "sensitive_file_in_image",
+                "line": 11,
+                "matched_pattern": "\\.ssh",
+                "instruction": "COPY",
+                "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.ssh).",
+                "severity": "HIGH",
+                "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.9",
+                    "title": "Sensitive files",
+                    "level": 2,
+                    "description": "Ensure secrets are not explicitly copied into the image"
+                },
+                "owasp": "Docker Top 10 D09",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 6.4
+            },
+            {
+                "rule": "SUPPLY_CHAIN_ATTACK",
+                "type": "curl_pipe_shell",
+                "line": 2,
+                "description": "Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.",
+                "severity": "HIGH",
+                "recommendation": "Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.3",
+                    "title": "Trusted registries",
+                    "level": 1,
+                    "description": "Do not install unnecessary packages in the container"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 6.8
+            },
+            {
+                "rule": "SUPPLY_CHAIN_ATTACK",
+                "type": "curl_pipe_shell",
+                "line": 5,
+                "description": "Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.",
+                "severity": "HIGH",
+                "recommendation": "Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.3",
+                    "title": "Trusted registries",
+                    "level": 1,
+                    "description": "Do not install unnecessary packages in the container"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 6.8
+            },
+            {
+                "rule": "SUPPLY_CHAIN_ATTACK",
+                "type": "remote_add",
+                "line": 8,
+                "description": "ADD instruction is used to fetch a remote package. This compromises supply chain security and bloats the image.",
+                "severity": "HIGH",
+                "recommendation": "Use RUN with curl/wget, verify the checksum, unpack it, and cleanup the archive in the exact same layer.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.3",
+                    "title": "Trusted registries",
+                    "level": 1,
+                    "description": "Do not install unnecessary packages in the container"
+                },
+                "owasp": "Docker Top 10 D06",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D08",
+                    "title": "Container Image Integrity and Origin",
+                    "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+                },
+                "risk_score": 6.8
+            }
+        ],
+        "compose": [],
+        "envfile": [
+            {
+                "rule": "ENV_HARDCODED_SECRET",
+                "type": "keyword_match",
+                "line": 1,
+                "key": "DB_PASSWORD",
+                "matched_keyword": "DB_PASS",
+                "description": "Hardcoded secret detected matching keyword pattern 'DB_PASS' in variable 'DB_PASSWORD'.",
+                "severity": "HIGH",
+                "recommendation": "Use a .env.example with placeholders for local development. Never commit real .env files containing live secrets to Git repositories.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets",
+                    "level": 2,
+                    "description": "Do not store secrets in environment files"
+                },
+                "owasp": "Docker Top 10 D09",
+                "source_file_type": "envfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "ENV_HIGH_ENTROPY_VALUE",
+                "type": "entropy_detection",
+                "line": 2,
+                "key": "MYVAR",
+                "entropy_score": 4.32,
+                "description": "High entropy value detected in variable 'MYVAR' (entropy score: 4.32). High entropy strings are statistically likely to be cryptographic keys, tokens, or passwords.",
+                "severity": "MEDIUM",
+                "recommendation": "Verify if this high-entropy string is a sensitive token or key. If it is, use a .env.example with placeholders and never commit the real .env file.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 4.10",
+                    "title": "Secrets",
+                    "level": 2,
+                    "description": "Do not store secrets in environment files"
+                },
+                "owasp": "Docker Top 10 D09",
+                "source_file_type": "envfile",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 4.2
+            }
+        ],
+        "kubernetes": [
+            {
+                "rule": "K8S_ROOT_EXECUTION",
+                "type": "explicit_root",
+                "resource_kind": "Pod",
+                "resource_name": "root-pod",
+                "line": null,
+                "description": "Container explicitly configured to run natively as host root (runAsUser: 0).",
+                "severity": "HIGH",
+                "recommendation": "Configure 'runAsUser' to a non-zero, unprivileged UID.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                    "title": "Minimize the admission of root containers",
+                    "level": 1,
+                    "description": "Ensure containers securely run as an unprivileged user"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 6.8
+            },
+            {
+                "rule": "K8S_ROOT_EXECUTION",
+                "type": "missing_user_context",
+                "resource_kind": "Pod",
+                "resource_name": "priv-pod",
+                "line": null,
+                "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+                "severity": "MEDIUM",
+                "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                    "title": "Minimize the admission of root containers",
+                    "level": 1,
+                    "description": "Ensure containers securely run as an unprivileged user"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_ROOT_EXECUTION",
+                "type": "missing_user_context",
+                "resource_kind": "Pod",
+                "resource_name": "esc-pod",
+                "line": null,
+                "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+                "severity": "MEDIUM",
+                "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                    "title": "Minimize the admission of root containers",
+                    "level": 1,
+                    "description": "Ensure containers securely run as an unprivileged user"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_ROOT_EXECUTION",
+                "type": "missing_user_context",
+                "resource_kind": "Pod",
+                "resource_name": "secret-pod",
+                "line": null,
+                "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+                "severity": "MEDIUM",
+                "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                    "title": "Minimize the admission of root containers",
+                    "level": 1,
+                    "description": "Ensure containers securely run as an unprivileged user"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_ROOT_EXECUTION",
+                "type": "missing_user_context",
+                "resource_kind": "Pod",
+                "resource_name": "host-pod",
+                "line": null,
+                "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+                "severity": "MEDIUM",
+                "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                    "title": "Minimize the admission of root containers",
+                    "level": 1,
+                    "description": "Ensure containers securely run as an unprivileged user"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D01",
+                    "title": "Secure User Mapping",
+                    "description": "Ensure containers are run as explicitly isolated non-root users."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_PRIVILEGED_CONTAINER",
+                "type": "privileged_mode_enabled",
+                "resource_kind": "Pod",
+                "resource_name": "priv-pod",
+                "line": null,
+                "description": "Container bypasses all protections via privileged mode, granting dangerous extensive host level physical access.",
+                "severity": "CRITICAL",
+                "recommendation": "Strip the 'privileged: true' tag entirely. Audit specific isolated capabilities through 'cap_add'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.1",
+                    "title": "Minimize the admission of privileged containers",
+                    "level": 1,
+                    "description": "Ensure privileged containers are blocked"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 9.5
+            },
+            {
+                "rule": "K8S_PRIVILEGE_ESCALATION",
+                "type": "escalation_not_disabled",
+                "resource_kind": "Pod",
+                "resource_name": "root-pod",
+                "line": null,
+                "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+                "severity": "MEDIUM",
+                "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                    "title": "Minimize the admission of containers with privilege escalation",
+                    "level": 1,
+                    "description": "Ensure containers cannot escalate privileges"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_PRIVILEGE_ESCALATION",
+                "type": "escalation_not_disabled",
+                "resource_kind": "Pod",
+                "resource_name": "priv-pod",
+                "line": null,
+                "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+                "severity": "MEDIUM",
+                "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                    "title": "Minimize the admission of containers with privilege escalation",
+                    "level": 1,
+                    "description": "Ensure containers cannot escalate privileges"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_PRIVILEGE_ESCALATION",
+                "type": "escalation_enabled",
+                "resource_kind": "Pod",
+                "resource_name": "esc-pod",
+                "line": null,
+                "description": "Container explicitly authorizes inner-process privilege escalation (setuid/setgid).",
+                "severity": "HIGH",
+                "recommendation": "Re-map system calls and establish 'allowPrivilegeEscalation: false'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                    "title": "Minimize the admission of containers with privilege escalation",
+                    "level": 1,
+                    "description": "Ensure containers cannot escalate privileges"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 6.8
+            },
+            {
+                "rule": "K8S_PRIVILEGE_ESCALATION",
+                "type": "escalation_not_disabled",
+                "resource_kind": "Pod",
+                "resource_name": "secret-pod",
+                "line": null,
+                "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+                "severity": "MEDIUM",
+                "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                    "title": "Minimize the admission of containers with privilege escalation",
+                    "level": 1,
+                    "description": "Ensure containers cannot escalate privileges"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_PRIVILEGE_ESCALATION",
+                "type": "escalation_not_disabled",
+                "resource_kind": "Pod",
+                "resource_name": "host-pod",
+                "line": null,
+                "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+                "severity": "MEDIUM",
+                "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                    "title": "Minimize the admission of containers with privilege escalation",
+                    "level": 1,
+                    "description": "Ensure containers cannot escalate privileges"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 4.5
+            },
+            {
+                "rule": "K8S_HARDCODED_SECRET",
+                "type": "hardcoded_env_secret",
+                "resource_kind": "Pod",
+                "resource_name": "secret-pod",
+                "line": null,
+                "description": "Hardcoded static credential bypass detected inside environment variable mapping 'DB_PASSWORD'.",
+                "severity": "HIGH",
+                "recommendation": "Destroy the hardcoded string structure immediately. Architect and bind a valid secretKeyRef tied through 'valueFrom'.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.4.1",
+                    "title": "Prefer using secrets as files over secrets as environment variables",
+                    "level": 1,
+                    "description": "Securely bind secrets through volume mappings"
+                },
+                "owasp": "Docker Top 10 D02",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D06",
+                    "title": "Protect Secrets",
+                    "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+                },
+                "risk_score": 9.2
+            },
+            {
+                "rule": "K8S_MISSING_RESOURCE_LIMITS",
+                "type": "no_resource_limits",
+                "resource_kind": "Pod",
+                "resource_name": "root-pod",
+                "line": null,
+                "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+                "severity": "MEDIUM",
+                "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                    "title": "Minimize the admission of containers not defining resource constraints",
+                    "level": 1,
+                    "description": "Ensure limits are formally constrained"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D07",
+                    "title": "Resource Protection",
+                    "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "K8S_MISSING_RESOURCE_LIMITS",
+                "type": "no_resource_limits",
+                "resource_kind": "Pod",
+                "resource_name": "priv-pod",
+                "line": null,
+                "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+                "severity": "MEDIUM",
+                "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                    "title": "Minimize the admission of containers not defining resource constraints",
+                    "level": 1,
+                    "description": "Ensure limits are formally constrained"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D07",
+                    "title": "Resource Protection",
+                    "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "K8S_MISSING_RESOURCE_LIMITS",
+                "type": "no_resource_limits",
+                "resource_kind": "Pod",
+                "resource_name": "esc-pod",
+                "line": null,
+                "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+                "severity": "MEDIUM",
+                "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                    "title": "Minimize the admission of containers not defining resource constraints",
+                    "level": 1,
+                    "description": "Ensure limits are formally constrained"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D07",
+                    "title": "Resource Protection",
+                    "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "K8S_MISSING_RESOURCE_LIMITS",
+                "type": "no_resource_limits",
+                "resource_kind": "Pod",
+                "resource_name": "secret-pod",
+                "line": null,
+                "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+                "severity": "MEDIUM",
+                "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                    "title": "Minimize the admission of containers not defining resource constraints",
+                    "level": 1,
+                    "description": "Ensure limits are formally constrained"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D07",
+                    "title": "Resource Protection",
+                    "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "K8S_MISSING_RESOURCE_LIMITS",
+                "type": "no_resource_limits",
+                "resource_kind": "Pod",
+                "resource_name": "host-pod",
+                "line": null,
+                "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+                "severity": "MEDIUM",
+                "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                    "title": "Minimize the admission of containers not defining resource constraints",
+                    "level": 1,
+                    "description": "Ensure limits are formally constrained"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D07",
+                    "title": "Resource Protection",
+                    "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+                },
+                "risk_score": 4.0
+            },
+            {
+                "rule": "K8S_HOST_PID_SHARING",
+                "type": "host_pid_enabled",
+                "resource_kind": "Pod",
+                "resource_name": "host-pod",
+                "line": null,
+                "description": "Pod implicitly binds onto and unmasks the base-root host PID namespace, risking lateral process hijacking attacks natively.",
+                "severity": "CRITICAL",
+                "recommendation": "Strip the 'hostPID: true' binding configuration natively.",
+                "cis_benchmark": {
+                    "control_id": "CIS Kubernetes Benchmark 5.2.2",
+                    "title": "Minimize the admission of containers wishing to share the host process ID namespace",
+                    "level": 1,
+                    "description": "Ensure host PID is strictly barred"
+                },
+                "owasp": "Docker Top 10 D04",
+                "source_file_type": "kubernetes",
+                "owasp_category": {
+                    "code": "D05",
+                    "title": "Maintain Security Contexts",
+                    "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+                },
+                "risk_score": 9.5
+            }
+        ]
+    },
+    "all_findings": [
+        {
+            "rule": "K8S_PRIVILEGED_CONTAINER",
+            "type": "privileged_mode_enabled",
+            "resource_kind": "Pod",
+            "resource_name": "priv-pod",
+            "line": null,
+            "description": "Container bypasses all protections via privileged mode, granting dangerous extensive host level physical access.",
+            "severity": "CRITICAL",
+            "recommendation": "Strip the 'privileged: true' tag entirely. Audit specific isolated capabilities through 'cap_add'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.1",
+                "title": "Minimize the admission of privileged containers",
+                "level": 1,
+                "description": "Ensure privileged containers are blocked"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 9.5
+        },
+        {
+            "rule": "K8S_HOST_PID_SHARING",
+            "type": "host_pid_enabled",
+            "resource_kind": "Pod",
+            "resource_name": "host-pod",
+            "line": null,
+            "description": "Pod implicitly binds onto and unmasks the base-root host PID namespace, risking lateral process hijacking attacks natively.",
+            "severity": "CRITICAL",
+            "recommendation": "Strip the 'hostPID: true' binding configuration natively.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.2",
+                "title": "Minimize the admission of containers wishing to share the host process ID namespace",
+                "level": 1,
+                "description": "Ensure host PID is strictly barred"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 9.5
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "env_secret",
+            "line": 5,
+            "matched_keyword": "AWS_SECRET",
+            "instruction": "ENV",
+            "description": "Hardcoded secret detected at line 5: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+            "severity": "HIGH",
+            "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "final",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "env_secret",
+            "line": 2,
+            "matched_keyword": "AWS_SECRET",
+            "instruction": "ENV",
+            "description": "Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+            "severity": "HIGH",
+            "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "env_secret",
+            "line": 6,
+            "matched_keyword": "API_KEY",
+            "instruction": "ENV",
+            "description": "Hardcoded secret detected at line 6: 'ENV API_KEY=supersecret123'. The keyword 'API_KEY' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+            "severity": "HIGH",
+            "recommendation": "Remove the hardcoded value from 'ENV API_KEY=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "env_secret",
+            "line": 7,
+            "matched_keyword": "DB_PASS",
+            "instruction": "ENV",
+            "description": "Hardcoded secret detected at line 7: 'ENV DB_PASSWORD=mypassword456'. The keyword 'DB_PASS' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+            "severity": "HIGH",
+            "recommendation": "Remove the hardcoded value from 'ENV DB_PASS=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "arg_secret",
+            "line": 8,
+            "matched_keyword": "AWS_SECRET",
+            "instruction": "ARG",
+            "description": "Hardcoded secret detected at line 8: 'ARG AWS_SECRET=awssecretkey789'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.",
+            "severity": "HIGH",
+            "recommendation": "Remove the hardcoded value from 'ARG AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "ENV_HARDCODED_SECRET",
+            "type": "keyword_match",
+            "line": 1,
+            "key": "DB_PASSWORD",
+            "matched_keyword": "DB_PASS",
+            "description": "Hardcoded secret detected matching keyword pattern 'DB_PASS' in variable 'DB_PASSWORD'.",
+            "severity": "HIGH",
+            "recommendation": "Use a .env.example with placeholders for local development. Never commit real .env files containing live secrets to Git repositories.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets",
+                "level": 2,
+                "description": "Do not store secrets in environment files"
+            },
+            "owasp": "Docker Top 10 D09",
+            "source_file_type": "envfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "K8S_HARDCODED_SECRET",
+            "type": "hardcoded_env_secret",
+            "resource_kind": "Pod",
+            "resource_name": "secret-pod",
+            "line": null,
+            "description": "Hardcoded static credential bypass detected inside environment variable mapping 'DB_PASSWORD'.",
+            "severity": "HIGH",
+            "recommendation": "Destroy the hardcoded string structure immediately. Architect and bind a valid secretKeyRef tied through 'valueFrom'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.4.1",
+                "title": "Prefer using secrets as files over secrets as environment variables",
+                "level": 1,
+                "description": "Securely bind secrets through volume mappings"
+            },
+            "owasp": "Docker Top 10 D02",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 9.2
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 2,
+            "port": 22,
+            "service": "SSH",
+            "description": "Risky port 22 (SSH) is explicitly exposed.",
+            "severity": "CRITICAL",
+            "recommendation": "Avoid exposing SSH port 22 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 8.1
+        },
+        {
+            "rule": "SUPPLY_CHAIN_ATTACK",
+            "type": "curl_pipe_shell",
+            "line": 2,
+            "description": "Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.",
+            "severity": "HIGH",
+            "recommendation": "Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.3",
+                "title": "Trusted registries",
+                "level": 1,
+                "description": "Do not install unnecessary packages in the container"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 6.8
+        },
+        {
+            "rule": "SUPPLY_CHAIN_ATTACK",
+            "type": "curl_pipe_shell",
+            "line": 5,
+            "description": "Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.",
+            "severity": "HIGH",
+            "recommendation": "Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.3",
+                "title": "Trusted registries",
+                "level": 1,
+                "description": "Do not install unnecessary packages in the container"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 6.8
+        },
+        {
+            "rule": "SUPPLY_CHAIN_ATTACK",
+            "type": "remote_add",
+            "line": 8,
+            "description": "ADD instruction is used to fetch a remote package. This compromises supply chain security and bloats the image.",
+            "severity": "HIGH",
+            "recommendation": "Use RUN with curl/wget, verify the checksum, unpack it, and cleanup the archive in the exact same layer.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.3",
+                "title": "Trusted registries",
+                "level": 1,
+                "description": "Do not install unnecessary packages in the container"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 6.8
+        },
+        {
+            "rule": "K8S_ROOT_EXECUTION",
+            "type": "explicit_root",
+            "resource_kind": "Pod",
+            "resource_name": "root-pod",
+            "line": null,
+            "description": "Container explicitly configured to run natively as host root (runAsUser: 0).",
+            "severity": "HIGH",
+            "recommendation": "Configure 'runAsUser' to a non-zero, unprivileged UID.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                "title": "Minimize the admission of root containers",
+                "level": 1,
+                "description": "Ensure containers securely run as an unprivileged user"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 6.8
+        },
+        {
+            "rule": "K8S_PRIVILEGE_ESCALATION",
+            "type": "escalation_enabled",
+            "resource_kind": "Pod",
+            "resource_name": "esc-pod",
+            "line": null,
+            "description": "Container explicitly authorizes inner-process privilege escalation (setuid/setgid).",
+            "severity": "HIGH",
+            "recommendation": "Re-map system calls and establish 'allowPrivilegeEscalation: false'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                "title": "Minimize the admission of containers with privilege escalation",
+                "level": 1,
+                "description": "Ensure containers cannot escalate privileges"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 6.8
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 3,
+            "port": 3306,
+            "service": "MySQL",
+            "description": "Risky port 3306 (MySQL) is explicitly exposed.",
+            "severity": "HIGH",
+            "recommendation": "Avoid exposing MySQL port 3306 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 6.4
+        },
+        {
+            "rule": "SENSITIVE_FILE_COPY",
+            "type": "sensitive_file_in_image",
+            "line": 2,
+            "matched_pattern": "\\.ssh",
+            "instruction": "COPY",
+            "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.ssh).",
+            "severity": "HIGH",
+            "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.9",
+                "title": "Sensitive files",
+                "level": 2,
+                "description": "Ensure secrets are not explicitly copied into the image"
+            },
+            "owasp": "Docker Top 10 D09",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 6.4
+        },
+        {
+            "rule": "SENSITIVE_FILE_COPY",
+            "type": "sensitive_file_in_image",
+            "line": 5,
+            "matched_pattern": "id_rsa",
+            "instruction": "COPY",
+            "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: id_rsa).",
+            "severity": "HIGH",
+            "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.9",
+                "title": "Sensitive files",
+                "level": 2,
+                "description": "Ensure secrets are not explicitly copied into the image"
+            },
+            "owasp": "Docker Top 10 D09",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 6.4
+        },
+        {
+            "rule": "SENSITIVE_FILE_COPY",
+            "type": "sensitive_file_in_image",
+            "line": 8,
+            "matched_pattern": "\\.env\\b",
+            "instruction": "COPY",
+            "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.env\\b).",
+            "severity": "HIGH",
+            "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.9",
+                "title": "Sensitive files",
+                "level": 2,
+                "description": "Ensure secrets are not explicitly copied into the image"
+            },
+            "owasp": "Docker Top 10 D09",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 6.4
+        },
+        {
+            "rule": "SENSITIVE_FILE_COPY",
+            "type": "sensitive_file_in_image",
+            "line": 11,
+            "matched_pattern": "\\.ssh",
+            "instruction": "COPY",
+            "description": "Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \\.ssh).",
+            "severity": "HIGH",
+            "recommendation": "Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.9",
+                "title": "Sensitive files",
+                "level": 2,
+                "description": "Ensure secrets are not explicitly copied into the image"
+            },
+            "owasp": "Docker Top 10 D09",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 6.4
+        },
+        {
+            "rule": "HARDCODED_SECRET",
+            "type": "env_secret",
+            "line": 2,
+            "matched_keyword": "AWS_SECRET",
+            "instruction": "ENV",
+            "description": "Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+            "severity": "MEDIUM",
+            "recommendation": "Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.",
+            "stage": "builder",
+            "is_final_stage": false,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets management",
+                "level": 2,
+                "description": "Do not store secrets in Dockerfiles"
+            },
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 6.1
+        },
+        {
+            "rule": "ROOT_USER",
+            "type": "implicit_root",
+            "line": null,
+            "description": "No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.",
+            "severity": "MEDIUM",
+            "recommendation": "Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser",
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.1",
+                "title": "Non-root container user",
+                "level": 1,
+                "description": "Ensure a user for the container has been created"
+            },
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "ROOT_USER",
+            "type": "implicit_root",
+            "line": null,
+            "description": "No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.",
+            "severity": "MEDIUM",
+            "recommendation": "Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser",
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.1",
+                "title": "Non-root container user",
+                "level": 1,
+                "description": "Ensure a user for the container has been created"
+            },
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "ROOT_USER",
+            "type": "explicit_root",
+            "line": 9,
+            "description": "Explicit root user detected at line 9: 'USER root'. Running as root enables privilege escalation, container escape and DoS attacks.",
+            "severity": "MEDIUM",
+            "recommendation": "Replace 'USER root' with a non-root user. Example: RUN useradd -m appuser && USER appuser",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.1",
+                "title": "Non-root container user",
+                "level": 1,
+                "description": "Ensure a user for the container has been created"
+            },
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_ROOT_EXECUTION",
+            "type": "missing_user_context",
+            "resource_kind": "Pod",
+            "resource_name": "priv-pod",
+            "line": null,
+            "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+            "severity": "MEDIUM",
+            "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                "title": "Minimize the admission of root containers",
+                "level": 1,
+                "description": "Ensure containers securely run as an unprivileged user"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_ROOT_EXECUTION",
+            "type": "missing_user_context",
+            "resource_kind": "Pod",
+            "resource_name": "esc-pod",
+            "line": null,
+            "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+            "severity": "MEDIUM",
+            "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                "title": "Minimize the admission of root containers",
+                "level": 1,
+                "description": "Ensure containers securely run as an unprivileged user"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_ROOT_EXECUTION",
+            "type": "missing_user_context",
+            "resource_kind": "Pod",
+            "resource_name": "secret-pod",
+            "line": null,
+            "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+            "severity": "MEDIUM",
+            "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                "title": "Minimize the admission of root containers",
+                "level": 1,
+                "description": "Ensure containers securely run as an unprivileged user"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_ROOT_EXECUTION",
+            "type": "missing_user_context",
+            "resource_kind": "Pod",
+            "resource_name": "host-pod",
+            "line": null,
+            "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+            "severity": "MEDIUM",
+            "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.6",
+                "title": "Minimize the admission of root containers",
+                "level": 1,
+                "description": "Ensure containers securely run as an unprivileged user"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D01",
+                "title": "Secure User Mapping",
+                "description": "Ensure containers are run as explicitly isolated non-root users."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_PRIVILEGE_ESCALATION",
+            "type": "escalation_not_disabled",
+            "resource_kind": "Pod",
+            "resource_name": "root-pod",
+            "line": null,
+            "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+            "severity": "MEDIUM",
+            "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                "title": "Minimize the admission of containers with privilege escalation",
+                "level": 1,
+                "description": "Ensure containers cannot escalate privileges"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_PRIVILEGE_ESCALATION",
+            "type": "escalation_not_disabled",
+            "resource_kind": "Pod",
+            "resource_name": "priv-pod",
+            "line": null,
+            "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+            "severity": "MEDIUM",
+            "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                "title": "Minimize the admission of containers with privilege escalation",
+                "level": 1,
+                "description": "Ensure containers cannot escalate privileges"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_PRIVILEGE_ESCALATION",
+            "type": "escalation_not_disabled",
+            "resource_kind": "Pod",
+            "resource_name": "secret-pod",
+            "line": null,
+            "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+            "severity": "MEDIUM",
+            "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                "title": "Minimize the admission of containers with privilege escalation",
+                "level": 1,
+                "description": "Ensure containers cannot escalate privileges"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "K8S_PRIVILEGE_ESCALATION",
+            "type": "escalation_not_disabled",
+            "resource_kind": "Pod",
+            "resource_name": "host-pod",
+            "line": null,
+            "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+            "severity": "MEDIUM",
+            "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.5",
+                "title": "Minimize the admission of containers with privilege escalation",
+                "level": 1,
+                "description": "Ensure containers cannot escalate privileges"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D05",
+                "title": "Maintain Security Contexts",
+                "description": "Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts."
+            },
+            "risk_score": 4.5
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 8,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 5,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 11,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 12,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 13,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "ENV_HIGH_ENTROPY_VALUE",
+            "type": "entropy_detection",
+            "line": 2,
+            "key": "MYVAR",
+            "entropy_score": 4.32,
+            "description": "High entropy value detected in variable 'MYVAR' (entropy score: 4.32). High entropy strings are statistically likely to be cryptographic keys, tokens, or passwords.",
+            "severity": "MEDIUM",
+            "recommendation": "Verify if this high-entropy string is a sensitive token or key. If it is, use a .env.example with placeholders and never commit the real .env file.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.10",
+                "title": "Secrets",
+                "level": 2,
+                "description": "Do not store secrets in environment files"
+            },
+            "owasp": "Docker Top 10 D09",
+            "source_file_type": "envfile",
+            "owasp_category": {
+                "code": "D06",
+                "title": "Protect Secrets",
+                "description": "Actively eliminate sensitive keys and credentials from entering static container images or configurations."
+            },
+            "risk_score": 4.2
+        },
+        {
+            "rule": "RISKY_BASE_IMAGE",
+            "type": "latest_tag",
+            "line": 2,
+            "image": "ubuntu:latest",
+            "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+            "severity": "MEDIUM",
+            "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.2",
+                "title": "Trusted base images",
+                "level": 1,
+                "description": "Use trusted base images for containers"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": false,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "RISKY_BASE_IMAGE",
+            "type": "end_of_life_image",
+            "line": 5,
+            "image": "python:2.7",
+            "description": "Base image 'python:2.7' is End-of-Life (EOL) and no longer receives security updates. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.",
+            "severity": "MEDIUM",
+            "recommendation": "Upgrade to an actively maintained base image version.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.2",
+                "title": "Trusted base images",
+                "level": 1,
+                "description": "Use trusted base images for containers"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_1",
+            "is_final_stage": false,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "RISKY_BASE_IMAGE",
+            "type": "latest_tag",
+            "line": 1,
+            "image": "ubuntu:latest",
+            "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.",
+            "severity": "MEDIUM",
+            "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.2",
+                "title": "Trusted base images",
+                "level": 1,
+                "description": "Use trusted base images for containers"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "RISKY_BASE_IMAGE",
+            "type": "latest_tag",
+            "line": 1,
+            "image": "ubuntu:latest",
+            "description": "Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.",
+            "severity": "MEDIUM",
+            "recommendation": "Pin the base image to a specific version tag or a SHA256 digest.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 4.2",
+                "title": "Trusted base images",
+                "level": 1,
+                "description": "Use trusted base images for containers"
+            },
+            "owasp": "Docker Top 10 D06",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D08",
+                "title": "Container Image Integrity and Origin",
+                "description": "Utilize verified foundational images and firmly block untrusted supply chain pathways."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "K8S_MISSING_RESOURCE_LIMITS",
+            "type": "no_resource_limits",
+            "resource_kind": "Pod",
+            "resource_name": "root-pod",
+            "line": null,
+            "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+            "severity": "MEDIUM",
+            "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                "title": "Minimize the admission of containers not defining resource constraints",
+                "level": 1,
+                "description": "Ensure limits are formally constrained"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D07",
+                "title": "Resource Protection",
+                "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "K8S_MISSING_RESOURCE_LIMITS",
+            "type": "no_resource_limits",
+            "resource_kind": "Pod",
+            "resource_name": "priv-pod",
+            "line": null,
+            "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+            "severity": "MEDIUM",
+            "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                "title": "Minimize the admission of containers not defining resource constraints",
+                "level": 1,
+                "description": "Ensure limits are formally constrained"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D07",
+                "title": "Resource Protection",
+                "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "K8S_MISSING_RESOURCE_LIMITS",
+            "type": "no_resource_limits",
+            "resource_kind": "Pod",
+            "resource_name": "esc-pod",
+            "line": null,
+            "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+            "severity": "MEDIUM",
+            "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                "title": "Minimize the admission of containers not defining resource constraints",
+                "level": 1,
+                "description": "Ensure limits are formally constrained"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D07",
+                "title": "Resource Protection",
+                "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "K8S_MISSING_RESOURCE_LIMITS",
+            "type": "no_resource_limits",
+            "resource_kind": "Pod",
+            "resource_name": "secret-pod",
+            "line": null,
+            "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+            "severity": "MEDIUM",
+            "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                "title": "Minimize the admission of containers not defining resource constraints",
+                "level": 1,
+                "description": "Ensure limits are formally constrained"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D07",
+                "title": "Resource Protection",
+                "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+            },
+            "risk_score": 4.0
+        },
+        {
+            "rule": "K8S_MISSING_RESOURCE_LIMITS",
+            "type": "no_resource_limits",
+            "resource_kind": "Pod",
+            "resource_name": "host-pod",
+            "line": null,
+            "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+            "severity": "MEDIUM",
+            "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+            "cis_benchmark": {
+                "control_id": "CIS Kubernetes Benchmark 5.2.4",
+                "title": "Minimize the admission of containers not defining resource constraints",
+                "level": 1,
+                "description": "Ensure limits are formally constrained"
+            },
+            "owasp": "Docker Top 10 D04",
+            "source_file_type": "kubernetes",
+            "owasp_category": {
+                "code": "D07",
+                "title": "Resource Protection",
+                "description": "Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors."
+            },
+            "risk_score": 4.0
+        }
+    ]
+}

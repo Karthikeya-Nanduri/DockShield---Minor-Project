@@ -1,0 +1,30 @@
+Total Findings: 2
+[
+  {
+    "rule": "ENV_HARDCODED_SECRET",
+    "type": "keyword_match",
+    "line": 1,
+    "key": "DB_PASSWORD",
+    "matched_keyword": "DB_PASS",
+    "description": "Hardcoded secret detected matching keyword pattern 'DB_PASS' in variable 'DB_PASSWORD'.",
+    "severity": "HIGH",
+    "recommendation": "Use a .env.example with placeholders for local development. Never commit real .env files containing live secrets to Git repositories.",
+    "cis_benchmark": "CIS Docker Benchmark 4.10",
+    "owasp": "Docker Top 10 D09"
+  },
+  {
+    "rule": "ENV_HIGH_ENTROPY_VALUE",
+    "type": "entropy_detection",
+    "line": 2,
+    "key": "MYVAR",
+    "entropy_score": 4.32,
+    "description": "High entropy value detected in variable 'MYVAR' (entropy score: 4.32). High entropy strings are statistically likely to be cryptographic keys, tokens, or passwords.",
+    "severity": "MEDIUM",
+    "recommendation": "Verify if this high-entropy string is a sensitive token or key. If it is, use a .env.example with placeholders and never commit the real .env file.",
+    "cis_benchmark": "CIS Docker Benchmark 4.10",
+    "owasp": "Docker Top 10 D09"
+  }
+]
+
+Entropy of 'password': 2.75
+Entropy of 'xK9mP2nQ7r': 3.321928094887362

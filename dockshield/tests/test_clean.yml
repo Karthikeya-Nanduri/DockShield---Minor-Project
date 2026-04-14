@@ -1,0 +1,12 @@
+version: "3"
+services:
+  web:
+    image: nginx
+    network_mode: "bridge"
+    ports:
+      - "127.0.0.1:80:80"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "512M"

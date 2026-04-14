@@ -1,0 +1,21 @@
+﻿
+========================================
+Testing tests/compose_valid.yml
+Parse Error    : False
+Services Found : 2
+Service Names  : ['web', 'db']
+========================================
+
+========================================
+Testing tests/compose_invalid.yml
+Parse Error    : False
+Services Found : 2
+Service Names  : ['web', 'image']
+========================================
+
+========================================
+Testing tests/compose_no_services.yml
+Parse Error    : False
+Services Found : 0
+Service Names  : []
+========================================

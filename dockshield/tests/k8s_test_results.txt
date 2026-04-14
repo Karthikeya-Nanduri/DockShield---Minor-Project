@@ -1,0 +1,269 @@
+
+========================================
+Resource Name: root-pod
+Total Findings: 3
+ -> [HIGH] K8S_ROOT_EXECUTION (explicit_root)
+ -> [MEDIUM] K8S_PRIVILEGE_ESCALATION (escalation_not_disabled)
+ -> [MEDIUM] K8S_MISSING_RESOURCE_LIMITS (no_resource_limits)
+[
+  {
+    "rule": "K8S_ROOT_EXECUTION",
+    "type": "explicit_root",
+    "resource_kind": "Pod",
+    "resource_name": "root-pod",
+    "line": null,
+    "description": "Container explicitly configured to run natively as host root (runAsUser: 0).",
+    "severity": "HIGH",
+    "recommendation": "Configure 'runAsUser' to a non-zero, unprivileged UID.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.6",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGE_ESCALATION",
+    "type": "escalation_not_disabled",
+    "resource_kind": "Pod",
+    "resource_name": "root-pod",
+    "line": null,
+    "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+    "severity": "MEDIUM",
+    "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.5",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_MISSING_RESOURCE_LIMITS",
+    "type": "no_resource_limits",
+    "resource_kind": "Pod",
+    "resource_name": "root-pod",
+    "line": null,
+    "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+    "severity": "MEDIUM",
+    "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.4",
+    "owasp": "Docker Top 10 D04"
+  }
+]
+
+========================================
+Resource Name: priv-pod
+Total Findings: 4
+ -> [MEDIUM] K8S_ROOT_EXECUTION (missing_user_context)
+ -> [CRITICAL] K8S_PRIVILEGED_CONTAINER (privileged_mode_enabled)
+ -> [MEDIUM] K8S_PRIVILEGE_ESCALATION (escalation_not_disabled)
+ -> [MEDIUM] K8S_MISSING_RESOURCE_LIMITS (no_resource_limits)
+[
+  {
+    "rule": "K8S_ROOT_EXECUTION",
+    "type": "missing_user_context",
+    "resource_kind": "Pod",
+    "resource_name": "priv-pod",
+    "line": null,
+    "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+    "severity": "MEDIUM",
+    "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.6",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGED_CONTAINER",
+    "type": "privileged_mode_enabled",
+    "resource_kind": "Pod",
+    "resource_name": "priv-pod",
+    "line": null,
+    "description": "Container bypasses all protections via privileged mode, granting dangerous extensive host level physical access.",
+    "severity": "CRITICAL",
+    "recommendation": "Strip the 'privileged: true' tag entirely. Audit specific isolated capabilities through 'cap_add'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.1",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGE_ESCALATION",
+    "type": "escalation_not_disabled",
+    "resource_kind": "Pod",
+    "resource_name": "priv-pod",
+    "line": null,
+    "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+    "severity": "MEDIUM",
+    "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.5",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_MISSING_RESOURCE_LIMITS",
+    "type": "no_resource_limits",
+    "resource_kind": "Pod",
+    "resource_name": "priv-pod",
+    "line": null,
+    "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+    "severity": "MEDIUM",
+    "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.4",
+    "owasp": "Docker Top 10 D04"
+  }
+]
+
+========================================
+Resource Name: esc-pod
+Total Findings: 3
+ -> [MEDIUM] K8S_ROOT_EXECUTION (missing_user_context)
+ -> [HIGH] K8S_PRIVILEGE_ESCALATION (escalation_enabled)
+ -> [MEDIUM] K8S_MISSING_RESOURCE_LIMITS (no_resource_limits)
+[
+  {
+    "rule": "K8S_ROOT_EXECUTION",
+    "type": "missing_user_context",
+    "resource_kind": "Pod",
+    "resource_name": "esc-pod",
+    "line": null,
+    "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+    "severity": "MEDIUM",
+    "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.6",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGE_ESCALATION",
+    "type": "escalation_enabled",
+    "resource_kind": "Pod",
+    "resource_name": "esc-pod",
+    "line": null,
+    "description": "Container explicitly authorizes inner-process privilege escalation (setuid/setgid).",
+    "severity": "HIGH",
+    "recommendation": "Re-map system calls and establish 'allowPrivilegeEscalation: false'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.5",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_MISSING_RESOURCE_LIMITS",
+    "type": "no_resource_limits",
+    "resource_kind": "Pod",
+    "resource_name": "esc-pod",
+    "line": null,
+    "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+    "severity": "MEDIUM",
+    "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.4",
+    "owasp": "Docker Top 10 D04"
+  }
+]
+
+========================================
+Resource Name: secret-pod
+Total Findings: 4
+ -> [MEDIUM] K8S_ROOT_EXECUTION (missing_user_context)
+ -> [MEDIUM] K8S_PRIVILEGE_ESCALATION (escalation_not_disabled)
+ -> [HIGH] K8S_HARDCODED_SECRET (hardcoded_env_secret)
+ -> [MEDIUM] K8S_MISSING_RESOURCE_LIMITS (no_resource_limits)
+[
+  {
+    "rule": "K8S_ROOT_EXECUTION",
+    "type": "missing_user_context",
+    "resource_kind": "Pod",
+    "resource_name": "secret-pod",
+    "line": null,
+    "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+    "severity": "MEDIUM",
+    "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.6",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGE_ESCALATION",
+    "type": "escalation_not_disabled",
+    "resource_kind": "Pod",
+    "resource_name": "secret-pod",
+    "line": null,
+    "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+    "severity": "MEDIUM",
+    "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.5",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_HARDCODED_SECRET",
+    "type": "hardcoded_env_secret",
+    "resource_kind": "Pod",
+    "resource_name": "secret-pod",
+    "line": null,
+    "description": "Hardcoded static credential bypass detected inside environment variable mapping 'DB_PASSWORD'.",
+    "severity": "HIGH",
+    "recommendation": "Destroy the hardcoded string structure immediately. Architect and bind a valid secretKeyRef tied through 'valueFrom'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.4.1",
+    "owasp": "Docker Top 10 D02"
+  },
+  {
+    "rule": "K8S_MISSING_RESOURCE_LIMITS",
+    "type": "no_resource_limits",
+    "resource_kind": "Pod",
+    "resource_name": "secret-pod",
+    "line": null,
+    "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+    "severity": "MEDIUM",
+    "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.4",
+    "owasp": "Docker Top 10 D04"
+  }
+]
+
+========================================
+Resource Name: host-pod
+Total Findings: 4
+ -> [MEDIUM] K8S_ROOT_EXECUTION (missing_user_context)
+ -> [MEDIUM] K8S_PRIVILEGE_ESCALATION (escalation_not_disabled)
+ -> [MEDIUM] K8S_MISSING_RESOURCE_LIMITS (no_resource_limits)
+ -> [CRITICAL] K8S_HOST_PID_SHARING (host_pid_enabled)
+[
+  {
+    "rule": "K8S_ROOT_EXECUTION",
+    "type": "missing_user_context",
+    "resource_kind": "Pod",
+    "resource_name": "host-pod",
+    "line": null,
+    "description": "Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.",
+    "severity": "MEDIUM",
+    "recommendation": "Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.6",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_PRIVILEGE_ESCALATION",
+    "type": "escalation_not_disabled",
+    "resource_kind": "Pod",
+    "resource_name": "host-pod",
+    "line": null,
+    "description": "Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.",
+    "severity": "MEDIUM",
+    "recommendation": "Explicitly restrict and bind 'allowPrivilegeEscalation: false'.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.5",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_MISSING_RESOURCE_LIMITS",
+    "type": "no_resource_limits",
+    "resource_kind": "Pod",
+    "resource_name": "host-pod",
+    "line": null,
+    "description": "Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.",
+    "severity": "MEDIUM",
+    "recommendation": "Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.4",
+    "owasp": "Docker Top 10 D04"
+  },
+  {
+    "rule": "K8S_HOST_PID_SHARING",
+    "type": "host_pid_enabled",
+    "resource_kind": "Pod",
+    "resource_name": "host-pod",
+    "line": null,
+    "description": "Pod implicitly binds onto and unmasks the base-root host PID namespace, risking lateral process hijacking attacks natively.",
+    "severity": "CRITICAL",
+    "recommendation": "Strip the 'hostPID: true' binding configuration natively.",
+    "cis_benchmark": "CIS Kubernetes Benchmark 5.2.2",
+    "owasp": "Docker Top 10 D04"
+  }
+]
+
+========================================
+Resource Name: secure-pod
+Total Findings: 0
+[]
