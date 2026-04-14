@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DockShield Security Report</title>
+    <style>
+        :root {
+            --critical: #8B0000;
+            --high: #CC0000;
+            --medium: #FF8C00;
+            --low: #DAA520;
+            --safe: #228B22;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--safe), var(--medium), var(--critical));
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 3rem;
+            letter-spacing: -1px;
+            background: -webkit-linear-gradient(#ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(255,255,255,0.1);
+        }
+        
+        .header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 10px; }
+        
+        .files-list {
+            margin-top: 20px;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            text-align: left;
+            border: 1px solid #334155;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+        
+        .metric-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 1px solid #334155;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .metric-card h3 { margin: 0 0 15px 0; color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1.5px; }
+        .metric-card .value { font-size: 3rem; font-weight: bold; line-height: 1; }
+        
+        .value.CRITICAL { color: var(--critical); text-shadow: 0 0 15px rgba(139,0,0,0.5); }
+        .value.HIGH { color: var(--high); text-shadow: 0 0 15px rgba(204,0,0,0.5); }
+        .value.MEDIUM { color: var(--medium); }
+        .value.LOW { color: var(--low); }
+        .value.SAFE { color: var(--safe); text-shadow: 0 0 15px rgba(34,139,34,0.5); }
+        
+        .severity-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: white;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .bg-CRITICAL { background-color: var(--critical); box-shadow: 0 0 12px rgba(139, 0, 0, 0.6); }
+        .bg-HIGH { background-color: var(--high); box-shadow: 0 0 12px rgba(204, 0, 0, 0.4); }
+        .bg-MEDIUM { background-color: var(--medium); }
+        .bg-LOW { background-color: var(--low); }
+        .bg-SAFE { background-color: var(--safe); }
+        
+        .findings-section { margin-top: 50px; }
+        .section-title { 
+            font-size: 1.8rem; 
+            margin-bottom: 25px; 
+            padding-bottom: 15px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            border-bottom: 2px solid #334155; 
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .finding-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-left: 6px solid #334155;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: background 0.3s ease;
+        }
+        
+        .finding-card:hover { background: #233147; }
+        
+        .border-CRITICAL { border-left-color: var(--critical); }
+        .border-HIGH { border-left-color: var(--high); }
+        .border-MEDIUM { border-left-color: var(--medium); }
+        .border-LOW { border-left-color: var(--low); }
+        
+        .finding-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .finding-title { font-size: 1.4rem; font-weight: bold; margin: 0; display: flex; align-items: center; gap: 15px; }
+        
+        .finding-line { font-family: monospace; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 5px 10px; border-radius: 6px; font-size: 0.9rem; border: 1px solid #334155; }
+        
+        .finding-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.9rem; }
+        .meta-pill { background: rgba(0,0,0,0.2); padding: 8px 15px; border-radius: 8px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 4px; }
+        .meta-pill span { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .meta-pill strong { color: #f8fafc; font-size: 0.95rem; }
+        
+        .finding-desc { font-size: 1.1rem; margin-bottom: 25px; line-height: 1.7; color: #cbd5e1; }
+        
+        .recommendation-box {
+            background: rgba(34, 139, 34, 0.08);
+            border-left: 4px solid var(--safe);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 20px;
+            color: #dcfce7;
+            font-size: 1.05rem;
+            position: relative;
+        }
+        
+        .recommendation-box::before { content: "💡"; position: absolute; left: 15px; top: 18px; font-size: 1.2rem; }
+        .recommendation-box p { margin: 0; padding-left: 35px; }
+        
+        footer { margin-top: 80px; text-align: center; color: var(--text-muted); font-size: 0.9rem; border-top: 1px solid #334155; padding-top: 30px; padding-bottom: 30px;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>DockShield</h1>
+        <p>Advanced Container Security Intelligence Framework</p>
+        <p style="font-size: 0.9rem; margin-top: 5px;">v2.0.0 • Rendered: 2026-04-14T09:40:58Z</p>
+        
+        <div class="files-list">
+            <div style="color:var(--text-muted); margin-bottom: 5px; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Target Architecture Mapped:</div>
+            
+                
+                    <div><strong>DOCKERFILE:</strong> tests/test_supply_chain.dockerfile</div>
+                
+            
+                
+            
+                
+                    <div><strong>ENVFILE:</strong> tests/test.env</div>
+                
+            
+                
+                    <div><strong>KUBERNETES:</strong> tests/test_k8s.yaml</div>
+                
+            
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="metric-card" style="border-bottom: 4px solid var(--critical);">
+            <h3>Overall Posture</h3>
+            <div class="value CRITICAL">CRITICAL</div>
+        </div>
+        
+        <div class="metric-card">
+            <h3>CVSS Risk Score</h3>
+            <div class="value CRITICAL">8.0</div>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Critical Hazards</h3>
+            <div class="value" style="color: var(--critical);">3</div>
+        </div>
+        
+        <div class="metric-card">
+            <h3>High Risks</h3>
+            <div class="value" style="color: var(--high);">17</div>
+        </div>
+        
+        <div class="metric-card">
+            <h3>Medium Metrics</h3>
+            <div class="value" style="color: var(--medium);">27</div>
+        </div>
+    </div>
+
+    
+
+    
+        
+            <div class="findings-section">
+                <h2 class="section-title">
+                    <span style="color: #64748b;">[ dockerfile ]</span>
+                    Analysis Matrix
+                </h2>
+                
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                RISKY_BASE_IMAGE
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.2</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Pin the base image to a specific version tag or a SHA256 digest.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                RISKY_BASE_IMAGE
+                            </div>
+                            
+                                <div class="finding-line">Line: 5</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Base image 'python:2.7' is End-of-Life (EOL) and no longer receives security updates. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.2</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Upgrade to an actively maintained base image version.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                ROOT_USER
+                            </div>
+                            
+                                <div class="finding-line">Line: N/A</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.1</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 8</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 8080 (HTTP alternate) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control. Note: This finding is in a builder stage. If secrets do not propagate to the final stage, risk is reduced.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.1</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">AWS_SECRET</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 5</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 5: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">AWS_SECRET</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 2: 'ENV AWS_SECRET=AKIA123'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">AWS_SECRET</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ENV AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                ROOT_USER
+                            </div>
+                            
+                                <div class="finding-line">Line: N/A</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            No USER instruction found in the Dockerfile. Docker defaults to running as root when no USER is specified. This enables privilege escalation, container escape and DoS attacks.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.1</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Add a non-root user to your Dockerfile. Example: RUN useradd -m appuser && USER appuser</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-CRITICAL">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-CRITICAL">CRITICAL</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 22 (SSH) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 8.1</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing SSH port 22 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 3</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 3306 (MySQL) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.4</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing MySQL port 3306 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 5</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 8080 (HTTP alternate) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                RISKY_BASE_IMAGE
+                            </div>
+                            
+                                <div class="finding-line">Line: 1</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.2</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Pin the base image to a specific version tag or a SHA256 digest.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                RISKY_BASE_IMAGE
+                            </div>
+                            
+                                <div class="finding-line">Line: 1</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Base image 'ubuntu:latest' relies on the 'latest' tag. This makes builds irreproducible and prone to unexpected vulnerabilities.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.2</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Pin the base image to a specific version tag or a SHA256 digest.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                ROOT_USER
+                            </div>
+                            
+                                <div class="finding-line">Line: 9</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Explicit root user detected at line 9: 'USER root'. Running as root enables privilege escalation, container escape and DoS attacks.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.1</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Replace 'USER root' with a non-root user. Example: RUN useradd -m appuser && USER appuser</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 11</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 8080 (HTTP alternate) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 12</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 8080 (HTTP alternate) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 6</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 6: 'ENV API_KEY=supersecret123'. The keyword 'API_KEY' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">API_KEY</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ENV API_KEY=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 7</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 7: 'ENV DB_PASSWORD=mypassword456'. The keyword 'DB_PASS' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">DB_PASS</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ENV DB_PASS=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 8</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected at line 8: 'ARG AWS_SECRET=awssecretkey789'. The keyword 'AWS_SECRET' suggests sensitive data is embedded directly in the Dockerfile. This exposes credentials in image layers and version control.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">AWS_SECRET</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Remove the hardcoded value from 'ARG AWS_SECRET=...'. Use Docker secrets or environment variable injection at runtime instead. Example: Pass secrets using --env-file or Docker Swarm secrets.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                INSECURE_PORT
+                            </div>
+                            
+                                <div class="finding-line">Line: 13</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Risky port 8080 (HTTP alternate) is explicitly exposed.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 5.8</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Strictly isolate network traffic between containers to prevent unauthorized lateral movement.">D03 - Network Segmentation and Firewalling</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SENSITIVE_FILE_COPY
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \.ssh).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.4</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.9</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SENSITIVE_FILE_COPY
+                            </div>
+                            
+                                <div class="finding-line">Line: 5</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Instruction 'COPY' is copying a potentially sensitive file (matched pattern: id_rsa).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.4</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.9</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SENSITIVE_FILE_COPY
+                            </div>
+                            
+                                <div class="finding-line">Line: 8</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \.env\b).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.4</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.9</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SENSITIVE_FILE_COPY
+                            </div>
+                            
+                                <div class="finding-line">Line: 11</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Instruction 'COPY' is copying a potentially sensitive file (matched pattern: \.ssh).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.4</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.9</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Never bake sensitive files or credentials into the docker image. Utilize Docker secrets, volume mounts, or runtime environment variables instead.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SUPPLY_CHAIN_ATTACK
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.8</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.3</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SUPPLY_CHAIN_ATTACK
+                            </div>
+                            
+                                <div class="finding-line">Line: 5</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Script downloaded via curl/wget and piped directly to a shell. This executes remote code without any verification.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.8</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.3</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Download the script first using curl/wget, verify its SHA256 checksum locally, and then execute it.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                SUPPLY_CHAIN_ATTACK
+                            </div>
+                            
+                                <div class="finding-line">Line: 8</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            ADD instruction is used to fetch a remote package. This compromises supply chain security and bloats the image.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.8</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Docker Benchmark 4.3</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Utilize verified foundational images and firmly block untrusted supply chain pathways.">D08 - Container Image Integrity and Origin</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Use RUN with curl/wget, verify the checksum, unpack it, and cleanup the archive in the exact same layer.</p>
+                        </div>
+                    </div>
+                
+            </div>
+        
+    
+        
+    
+        
+            <div class="findings-section">
+                <h2 class="section-title">
+                    <span style="color: #64748b;">[ envfile ]</span>
+                    Analysis Matrix
+                </h2>
+                
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                ENV_HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Line: 1</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded secret detected matching keyword pattern 'DB_PASS' in variable 'DB_PASSWORD'.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>Data Trigger</span>
+                                <strong style="color: #ef4444;">DB_PASS</strong>
+                            </div>
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Use a .env.example with placeholders for local development. Never commit real .env files containing live secrets to Git repositories.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                ENV_HIGH_ENTROPY_VALUE
+                            </div>
+                            
+                                <div class="finding-line">Line: 2</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            High entropy value detected in variable 'MYVAR' (entropy score: 4.32). High entropy strings are statistically likely to be cryptographic keys, tokens, or passwords.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 2</span>
+                                <strong>CIS Docker Benchmark 4.10</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Verify if this high-entropy string is a sensitive token or key. If it is, use a .env.example with placeholders and never commit the real .env file.</p>
+                        </div>
+                    </div>
+                
+            </div>
+        
+    
+        
+            <div class="findings-section">
+                <h2 class="section-title">
+                    <span style="color: #64748b;">[ kubernetes ]</span>
+                    Analysis Matrix
+                </h2>
+                
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                K8S_ROOT_EXECUTION
+                            </div>
+                            
+                                <div class="finding-line">Res: root-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container explicitly configured to run natively as host root (runAsUser: 0).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.8</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.6</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Configure 'runAsUser' to a non-zero, unprivileged UID.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_ROOT_EXECUTION
+                            </div>
+                            
+                                <div class="finding-line">Res: priv-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.6</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_ROOT_EXECUTION
+                            </div>
+                            
+                                <div class="finding-line">Res: esc-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.6</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_ROOT_EXECUTION
+                            </div>
+                            
+                                <div class="finding-line">Res: secret-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.6</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_ROOT_EXECUTION
+                            </div>
+                            
+                                <div class="finding-line">Res: host-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Missing explicit user context mappings. Container will fall back to Docker daemon default root execution if unchecked.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.6</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Ensure containers are run as explicitly isolated non-root users.">D01 - Secure User Mapping</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Architecturally set 'runAsNonRoot: true' in the strict container container's securityContext.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-CRITICAL">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-CRITICAL">CRITICAL</span>
+                                K8S_PRIVILEGED_CONTAINER
+                            </div>
+                            
+                                <div class="finding-line">Res: priv-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container bypasses all protections via privileged mode, granting dangerous extensive host level physical access.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.1</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Strip the 'privileged: true' tag entirely. Audit specific isolated capabilities through 'cap_add'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_PRIVILEGE_ESCALATION
+                            </div>
+                            
+                                <div class="finding-line">Res: root-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.5</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Explicitly restrict and bind 'allowPrivilegeEscalation: false'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_PRIVILEGE_ESCALATION
+                            </div>
+                            
+                                <div class="finding-line">Res: priv-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.5</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Explicitly restrict and bind 'allowPrivilegeEscalation: false'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                K8S_PRIVILEGE_ESCALATION
+                            </div>
+                            
+                                <div class="finding-line">Res: esc-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container explicitly authorizes inner-process privilege escalation (setuid/setgid).
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 6.8</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.5</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Re-map system calls and establish 'allowPrivilegeEscalation: false'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_PRIVILEGE_ESCALATION
+                            </div>
+                            
+                                <div class="finding-line">Res: secret-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.5</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Explicitly restrict and bind 'allowPrivilegeEscalation: false'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_PRIVILEGE_ESCALATION
+                            </div>
+                            
+                                <div class="finding-line">Res: host-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container fails to explicitly bar privilege escalation. Kubernetes implicitly allows it by default.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.5</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Explicitly restrict and bind 'allowPrivilegeEscalation: false'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-HIGH">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-HIGH">HIGH</span>
+                                K8S_HARDCODED_SECRET
+                            </div>
+                            
+                                <div class="finding-line">Res: secret-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Hardcoded static credential bypass detected inside environment variable mapping 'DB_PASSWORD'.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.2</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.4.1</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Actively eliminate sensitive keys and credentials from entering static container images or configurations.">D06 - Protect Secrets</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Destroy the hardcoded string structure immediately. Architect and bind a valid secretKeyRef tied through 'valueFrom'.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_MISSING_RESOURCE_LIMITS
+                            </div>
+                            
+                                <div class="finding-line">Res: root-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.4</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors.">D07 - Resource Protection</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_MISSING_RESOURCE_LIMITS
+                            </div>
+                            
+                                <div class="finding-line">Res: priv-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.4</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors.">D07 - Resource Protection</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_MISSING_RESOURCE_LIMITS
+                            </div>
+                            
+                                <div class="finding-line">Res: esc-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.4</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors.">D07 - Resource Protection</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_MISSING_RESOURCE_LIMITS
+                            </div>
+                            
+                                <div class="finding-line">Res: secret-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.4</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors.">D07 - Resource Protection</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-MEDIUM">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-MEDIUM">MEDIUM</span>
+                                K8S_MISSING_RESOURCE_LIMITS
+                            </div>
+                            
+                                <div class="finding-line">Res: host-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Container operates fully unbound without defined memory or CPU resource limits, enabling massive internal DoS attack vectors.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 4.0</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.4</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Formally enforce CPU and memory constraints limiting Denial of Service (DoS) vulnerability vectors.">D07 - Resource Protection</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Lock down explicit CPU and Memory thresholds directly inside the 'resources -> limits' block.</p>
+                        </div>
+                    </div>
+                
+                    <div class="finding-card border-CRITICAL">
+                        <div class="finding-header">
+                            <div class="finding-title">
+                                <span class="severity-badge bg-CRITICAL">CRITICAL</span>
+                                K8S_HOST_PID_SHARING
+                            </div>
+                            
+                                <div class="finding-line">Res: host-pod (Pod)</div>
+                            
+                        </div>
+                        
+                        <div class="finding-desc">
+                            Pod implicitly binds onto and unmasks the base-root host PID namespace, risking lateral process hijacking attacks natively.
+                        </div>
+                        
+                        <div class="finding-meta">
+                            <div class="meta-pill">
+                                <span>Risk Algorithm</span>
+                                <strong>Score: 9.5</strong>
+                            </div>
+                            
+                            
+                            <div class="meta-pill">
+                                <span>CIS Standard Level 1</span>
+                                <strong>CIS Kubernetes Benchmark 5.2.2</strong>
+                            </div>
+                            
+                            
+                            
+                            <div class="meta-pill">
+                                <span>OWASP Docker Top 10</span>
+                                <strong title="Aggressively restrict extensive architectural bindings such as privileged mode and excessive volume mounts.">D05 - Maintain Security Contexts</strong>
+                            </div>
+                            
+                            
+                            
+                        </div>
+                        
+                        <div class="recommendation-box">
+                            <p><strong>Remediation:</strong> Strip the 'hostPID: true' binding configuration natively.</p>
+                        </div>
+                    </div>
+                
+            </div>
+        
+    
+    
+    <footer>
+        DockShield v2.0.0 Core Engine • Generated 2026-04-14T09:40:58Z
+    </footer>
+</div>
+
+</body>
+</html>

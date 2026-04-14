@@ -1,0 +1,3 @@
+FROM alpine:3.14
+ENV AWS_SECRET=AKIA123
+USER nonroot

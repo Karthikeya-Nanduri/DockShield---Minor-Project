@@ -1,0 +1,17 @@
+=== Test 1: HARDCODED_SECRET HIGH finding ===
+Score: 9.2 (Expected: 7.5)
+
+=== Test 2: Overall Score Weighting ===
+Scores individually: 9.5 & 2.1
+Overall weighted calculation: 8.0
+Logic: Even though standard average is 5.8, the 60% max weight drags the score up securely!
+
+=== Test 3: Boundary Value Category Labels ===
+9.0 -> CRITICAL
+7.0 -> HIGH
+4.0 -> MEDIUM
+0.1 -> LOW
+0.0 -> SAFE
+
+=== Test 4: Empty Findings List ===
+Empty list overall score: 0.0 (Expected: 0.0)

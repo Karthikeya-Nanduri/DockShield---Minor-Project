@@ -1,0 +1,86 @@
+{
+    "tool": "DockShield",
+    "version": "2.0.0",
+    "timestamp": "2026-04-14T09:19:41Z",
+    "files_analyzed": {
+        "dockerfile": "tests/test_safe.dockerfile",
+        "compose": null,
+        "envfile": null,
+        "kubernetes": null
+    },
+    "total_issues": 1,
+    "overall_severity": "MEDIUM",
+    "overall_risk_score": 4.2,
+    "summary": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 1,
+        "LOW": 0
+    },
+    "compliance": {
+        "cis_docker_benchmark": "Mapped",
+        "cis_kubernetes_benchmark": "Mapped",
+        "owasp_docker_top10": "Mapped"
+    },
+    "findings_by_file": {
+        "dockerfile": [
+            {
+                "rule": "INSECURE_PORT",
+                "type": "risky_port_exposure",
+                "line": 12,
+                "port": 8080,
+                "service": "HTTP alternate",
+                "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+                "severity": "MEDIUM",
+                "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+                "cis_benchmark": {
+                    "control_id": "CIS Docker Benchmark 5.8",
+                    "title": "Exposed ports",
+                    "level": 1,
+                    "description": "Ensure only needed ports are open on the container"
+                },
+                "owasp": "Docker Top 10 D02",
+                "stage": "stage_0",
+                "is_final_stage": true,
+                "source_file_type": "dockerfile",
+                "owasp_category": {
+                    "code": "D03",
+                    "title": "Network Segmentation and Firewalling",
+                    "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+                },
+                "risk_score": 4.2
+            }
+        ],
+        "compose": [],
+        "envfile": [],
+        "kubernetes": []
+    },
+    "all_findings": [
+        {
+            "rule": "INSECURE_PORT",
+            "type": "risky_port_exposure",
+            "line": 12,
+            "port": 8080,
+            "service": "HTTP alternate",
+            "description": "Risky port 8080 (HTTP alternate) is explicitly exposed.",
+            "severity": "MEDIUM",
+            "recommendation": "Avoid exposing HTTP alternate port 8080 publicly unless functionally required. Restrict binding or use internal networks.",
+            "cis_benchmark": {
+                "control_id": "CIS Docker Benchmark 5.8",
+                "title": "Exposed ports",
+                "level": 1,
+                "description": "Ensure only needed ports are open on the container"
+            },
+            "owasp": "Docker Top 10 D02",
+            "stage": "stage_0",
+            "is_final_stage": true,
+            "source_file_type": "dockerfile",
+            "owasp_category": {
+                "code": "D03",
+                "title": "Network Segmentation and Firewalling",
+                "description": "Strictly isolate network traffic between containers to prevent unauthorized lateral movement."
+            },
+            "risk_score": 4.2
+        }
+    ]
+}

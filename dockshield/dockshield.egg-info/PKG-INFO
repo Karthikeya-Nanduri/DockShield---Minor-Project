@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: dockshield
+Version: 2.0.0
+Summary: Container Configuration Security Analyzer
+Requires-Python: >=3.7
+Requires-Dist: colorama
+Requires-Dist: pyyaml
+Requires-Dist: jinja2
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary

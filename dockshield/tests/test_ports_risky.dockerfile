@@ -1,0 +1,6 @@
+FROM ubuntu:latest
+EXPOSE 22
+EXPOSE 3306
+EXPOSE 80
+EXPOSE 8080
+RUN echo "Hello world"

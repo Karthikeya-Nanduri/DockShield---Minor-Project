@@ -1,0 +1,5 @@
+version: "3"
+services:
+  web:
+    image: nginx
+   - bad_indent_causing_error: true
